@@ -1,0 +1,68 @@
+{
+  "instagram_reel": {
+    "width": 1080,
+    "height": 1920,
+    "aspectRatio": "9:16",
+    "fps": 30,
+    "videoCodec": "libx264",
+    "preset": "medium",
+    "crf": 22,
+    "pixFmt": "yuv420p",
+    "audioCodec": "aac",
+    "audioBitrate": "192k",
+    "audioSampleRate": 48000,
+    "targetLufs": -14,
+    "truePeak": -1.5,
+    "safeArea": {
+      "top": 220,
+      "bottom": 320,
+      "left": 70,
+      "right": 120
+    },
+    "maxRecommendedDurationSec": 90
+  },
+  "youtube_short": {
+    "width": 1080,
+    "height": 1920,
+    "aspectRatio": "9:16",
+    "fps": 30,
+    "videoCodec": "libx264",
+    "preset": "medium",
+    "crf": 21,
+    "pixFmt": "yuv420p",
+    "audioCodec": "aac",
+    "audioBitrate": "192k",
+    "audioSampleRate": 48000,
+    "targetLufs": -14,
+    "truePeak": -1.5,
+    "safeArea": {
+      "top": 200,
+      "bottom": 340,
+      "left": 70,
+      "right": 130
+    },
+    "maxRecommendedDurationSec": 60
+  },
+  "youtube_longform": {
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": "16:9",
+    "fps": 30,
+    "videoCodec": "libx264",
+    "preset": "medium",
+    "crf": 20,
+    "pixFmt": "yuv420p",
+    "audioCodec": "aac",
+    "audioBitrate": "192k",
+    "audioSampleRate": 48000,
+    "targetLufs": -14,
+    "truePeak": -1.5,
+    "safeArea": {
+      "top": 80,
+      "bottom": 100,
+      "left": 90,
+      "right": 90
+    },
+    "maxRecommendedDurationSec": 1800
+  }
+}

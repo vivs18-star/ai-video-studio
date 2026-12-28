@@ -1,0 +1,17 @@
+{
+  "name": "Instagram Reel Template",
+  "preset": "instagram_reel",
+  "handle": "@vivs18_",
+  "style": {
+    "hookColor": "#FFFFFF",
+    "accentColor": "#FFD938",
+    "captionPosition": "upper_safe_zone",
+    "progressBar": true,
+    "colorGrade": "eq=contrast=1.08:saturation=1.18:brightness=0.01,unsharp=5:5:0.4:5:5:0.0,vignette=PI/6"
+  },
+  "structure": [
+    { "section": "hook", "targetSec": 3 },
+    { "section": "body", "targetSec": 25 },
+    { "section": "cta", "targetSec": 4 }
+  ]
+}

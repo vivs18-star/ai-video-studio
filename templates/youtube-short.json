@@ -1,0 +1,17 @@
+{
+  "name": "YouTube Short Template",
+  "preset": "youtube_short",
+  "handle": "@vivs-1892",
+  "style": {
+    "hookColor": "#FFFFFF",
+    "accentColor": "#FF4D4D",
+    "captionPosition": "upper_safe_zone",
+    "progressBar": true,
+    "colorGrade": "eq=contrast=1.08:saturation=1.20:brightness=0.01,unsharp=5:5:0.45:5:5:0.0,vignette=PI/6"
+  },
+  "structure": [
+    { "section": "hook", "targetSec": 2.5 },
+    { "section": "body", "targetSec": 30 },
+    { "section": "loop_cta", "targetSec": 3.5 }
+  ]
+}

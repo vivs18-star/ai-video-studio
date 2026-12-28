@@ -1,0 +1,17 @@
+{
+  "name": "YouTube Long-Form Template",
+  "preset": "youtube_longform",
+  "handle": "@vivs-1892",
+  "style": {
+    "hookColor": "#FFFFFF",
+    "accentColor": "#38D9FF",
+    "captionPosition": "lower_third",
+    "progressBar": false,
+    "colorGrade": "eq=contrast=1.06:saturation=1.12,unsharp=5:5:0.35:5:5:0.0"
+  },
+  "structure": [
+    { "section": "cold_open", "targetSec": 20 },
+    { "section": "chapters", "targetSec": 240 },
+    { "section": "outro_endscreen", "targetSec": 20 }
+  ]
+}

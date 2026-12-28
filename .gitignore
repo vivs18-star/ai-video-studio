@@ -1,0 +1,35 @@
+# Environments & build caches
+.venv/
+remotion/node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets & OAuth tokens (NEVER commit)
+.env
+*.env
+!*.env.example
+credentials.json
+token.json
+client_secret*.json
+
+# Local runtime state & databases
+temp/
+publishing/publishing.db
+publishing/publishing.db-*
+
+# Personal media, raw footage & generated outputs
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+projects/*
+!projects/.gitkeep
+assets/music/*
+!assets/music/.gitkeep
+assets/fonts/*
+!assets/fonts/.gitkeep
+assets/images/*
+!assets/images/.gitkeep
+assets/sound-effects/*
+!assets/sound-effects/.gitkeep

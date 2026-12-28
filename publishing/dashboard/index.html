@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Video Studio — Publishing Dashboard</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#121826; --border:#232d45; --text:#eef2ff; --muted:#94a3b8; --accent:#ffd938; --ok:#4ade80; --warn:#f87171; }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:24px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    .sub { color:var(--muted); margin-bottom:22px; font-size:14px; }
+    .grid { display:grid; grid-template-columns: 360px 1fr; gap:20px; max-width:1200px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.05em; }
+    input, textarea, select { width:100%; background:#0a0e16; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px; font-size:14px; }
+    textarea { min-height:80px; resize:vertical; }
+    video { width:100%; max-height:480px; border-radius:10px; background:#000; }
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+    button { background:var(--accent); color:#0b0f17; border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e293b; color:var(--text); }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; background:#1e293b; margin-right:6px; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); }
+    .job { border-top:1px solid var(--border); padding:10px 0; font-size:13px; }
+    a { color:#38d9ff; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <h1>AI Video Studio — Publishing Dashboard</h1>
+  <div class="sub">Local-only (127.0.0.1) · Explicit user approval required before any publish · Zero tokens exposed</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">Video Preview</h3>
+      <label>Select rendered video (output/)</label>
+      <select id="videoSelect"></select>
+      <div style="margin-top:12px"><video id="preview" controls></video></div>
+      <div id="qcBox" style="margin-top:12px;font-size:13px;color:var(--muted)"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Connected Accounts</h3>
+      <div id="accountsBox" style="font-size:13px;color:var(--muted)">Loading...</div>
+
+      <label>YouTube Title</label>
+      <input id="title" placeholder="Chai, Biscuit & Marvel Edits at Night #shorts" />
+      <label>Instagram Caption</label>
+      <textarea id="caption" placeholder="Write your Reel caption..."></textarea>
+      <label>YouTube Description</label>
+      <textarea id="description" placeholder="Write your YouTube description..."></textarea>
+      <div class="row">
+        <div style="flex:1">
+          <label>Hashtags (comma-separated)</label>
+          <input id="hashtags" value="#marvel, #shorts, #reelsindia" />
+        </div>
+        <div style="width:160px">
+          <label>YouTube Privacy</label>
+          <select id="privacy"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
+        </div>
+      </div>
+      <label>Schedule (optional ISO UTC, e.g. 2026-12-28T15:30:00Z)</label>
+      <input id="schedule" placeholder="Leave blank to publish immediately after confirmation" />
+
+      <div class="row">
+        <button class="secondary" onclick="validateDraft()">1. Validate & Preview Draft</button>
+        <button onclick="confirmPublish()">2. Confirm & Publish</button>
+      </div>
+      <div id="msg" style="margin-top:10px;font-size:13px"></div>
+
+      <h3 style="margin-top:20px">Publishing Jobs & Links</h3>
+      <div id="jobsBox" style="color:var(--muted);font-size:13px">No jobs yet.</div>
+    </div>
+  </div>
+
+  <script>
+    let currentDraftId = null;
+    async function load() {
+      const [videos, accounts, jobs] = await Promise.all([
+        fetch('/api/videos').then(r => r.json()),
+        fetch('/api/accounts').then(r => r.json()),
+        fetch('/api/jobs').then(r => r.json()),
+      ]);
+      const sel = document.getElementById('videoSelect');
+      sel.innerHTML = videos.map(v => `<option value="${v.path}" data-name="${v.name}">${v.name} (${v.size_mb} MB)</option>`).join('');
+      sel.onchange = () => {
+        const opt = sel.selectedOptions[0];
+        if (opt) document.getElementById('preview').src = '/api/videos/stream/' + encodeURIComponent(opt.dataset.name);
+      };
+      if (videos.length) sel.onchange();
+
+      document.getElementById('accountsBox').innerHTML = accounts.length
+        ? accounts.map(a => `<span class="pill">${a.platform}: ${a.handle} (${a.status})</span>`).join('')
+        : 'No accounts connected yet. Configure .env and connect Instagram Professional or YouTube OAuth.';
+
+      document.getElementById('jobsBox').innerHTML = jobs.length
+        ? jobs.map(j => `<div class="job"><b>#${j.id} ${j.platform}</b> — ${j.status} (${j.progress_pct}%) ${j.published_url ? `<a href="${j.published_url}" target="_blank">Open</a>` : ''} ${j.error_message ? `<span class="warn">${j.error_message}</span>` : ''}</div>`).join('')
+        : 'No jobs yet.';
+    }
+    async function validateDraft() {
+      const opt = document.getElementById('videoSelect').selectedOptions[0];
+      if (!opt) return;
+      const body = {
+        video_path: opt.value,
+        title: document.getElementById('title').value,
+        caption: document.getElementById('caption').value,
+        description: document.getElementById('description').value,
+        hashtags: document.getElementById('hashtags').value.split(',').map(s => s.trim()).filter(Boolean),
+        privacy_status: document.getElementById('privacy').value,
+        scheduled_at: document.getElementById('schedule').value || null,
+        platforms: ['youtube', 'instagram'],
+      };
+      const res = await fetch('/api/drafts', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('msg').innerHTML = `<span class="warn">${data.detail}</span>`; return; }
+      currentDraftId = data.draft.id;
+      document.getElementById('qcBox').innerHTML = Object.entries(data.validation).map(([p, v]) =>
+        `<div><b>${p}:</b> <span class="${v.eligible ? 'ok' : 'warn'}">${v.eligible ? 'Eligible' : 'Blocked'}</span> ${v.errors.join('; ')} ${v.warnings.join('; ')}</div>`
+      ).join('');
+      document.getElementById('msg').innerHTML = `<span class="ok">Draft #${currentDraftId} validated. Review & click Confirm & Publish.</span>`;
+    }
+    async function confirmPublish() {
+      if (!currentDraftId) { document.getElementById('msg').innerHTML = '<span class="warn">Validate a draft first.</span>'; return; }
+      if (!confirm('Confirm publishing this draft to your selected connected account(s)?')) return;
+      const accounts = await fetch('/api/accounts').then(r => r.json());
+      const ids = accounts.filter(a => a.status === 'connected').map(a => a.id);
+      if (!ids.length) { document.getElementById('msg').innerHTML = '<span class="warn">No connected accounts available.</span>'; return; }
+      const res = await fetch('/api/publish/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ draft_id: currentDraftId, account_ids: ids, explicit_confirm: true }) });
+      const data = await res.json();
+      document.getElementById('msg').innerHTML = res.ok ? `<span class="ok">Queued ${data.queued.length} job(s)!</span>` : `<span class="warn">${data.detail}</span>`;
+      load();
+    }
+    load();
+    setInterval(load, 5000);
+  </script>
+</body>
+</html>
